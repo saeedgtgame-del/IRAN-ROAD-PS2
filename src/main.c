@@ -8,6 +8,9 @@
 #include "vehicles.h"
 
 #define MAX_NPC 7
+/* Traffic retention bounds relative to the chase camera (world units). */
+#define TRAFFIC_REAR_LIMIT 300.0f
+#define TRAFFIC_FRONT_LIMIT 500.0f
 static GSGLOBAL *gs;
 static GSTEXTURE materialTex[4];
 static u16 materialPixels[4][32*32] __attribute__((aligned(128)));
@@ -216,6 +219,31 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
  }
  face(x-half*.24f,floorY+.16f,front+.05f,x+half*.24f,floorY+.16f,front+.05f,
       x+half*.24f,floorY+.22f,front+.05f,x-half*.24f,floorY+.22f,front+.05f,darkBody);
+ /* Pride 131-specific details: narrow grille with red oval badge,
+    squared headlamp bezels, separate trunk seam and black side rub strips. */
+ if(model==7){
+  /* Front grille surround and central Saipa-style badge. */
+  face(x-half*.40f,floorY+.345f,front+.064f,x+half*.40f,floorY+.345f,front+.064f,
+       x+half*.40f,floorY+.405f,front+.064f,x-half*.40f,floorY+.405f,front+.064f,col(35,38,40));
+  face(x-half*.105f,floorY+.355f,front+.071f,x+half*.105f,floorY+.355f,front+.071f,
+       x+half*.105f,floorY+.395f,front+.071f,x-half*.105f,floorY+.395f,front+.071f,col(185,35,32));
+  /* Distinct bonnet edge and trunk lid shut line. */
+  face(x-half*.72f,hoodY+.045f,front-len*.16f,x+half*.72f,hoodY+.045f,front-len*.16f,
+       x+half*.72f,hoodY+.052f,front-len*.155f,x-half*.72f,hoodY+.052f,front-len*.155f,trim);
+  face(x-half*.66f,beltY*.86f,rear+len*.17f,x+half*.66f,beltY*.86f,rear+len*.17f,
+       x+half*.66f,beltY*.87f,rear+len*.175f,x-half*.66f,beltY*.87f,rear+len*.175f,trim);
+  /* Black protective moulding along both doors. */
+  for(int side=-1;side<=1;side+=2){
+   float px=x+(float)side*half*.985f;
+   face(px,floorY+.39f,rear+len*.31f,px,floorY+.39f,front-len*.24f,
+        px,floorY+.445f,front-len*.24f,px,floorY+.445f,rear+len*.31f,col(42,43,43));
+  }
+  /* Separate rear bumper insert and license recess. */
+  face(x-half*.73f,floorY+.17f,rear-.061f,x+half*.73f,floorY+.17f,rear-.061f,
+       x+half*.73f,floorY+.27f,rear-.061f,x-half*.73f,floorY+.27f,rear-.061f,col(54,56,58));
+  face(x-half*.20f,floorY+.31f,rear-.068f,x+half*.20f,floorY+.31f,rear-.068f,
+       x+half*.20f,floorY+.37f,rear-.068f,x-half*.20f,floorY+.37f,rear-.068f,col(35,38,40));
+ }
  /* Headlights, indicators, fog lamps and rear light clusters. */
  for(int side=-1;side<=1;side+=2){
   float sx=x+(float)side*half;
@@ -488,11 +516,14 @@ int main(int argc,char *argv[]){
    traffic[i].z+=(npcSignedSpeed-speedKmh)*.00145f;
    /* Keep traffic in a much longer visible loop. Cars are recycled
       farther away, not immediately after passing the player. */
-   if(traffic[i].z<5.5f){
-    traffic[i].z=238.0f+(float)(i*6);
+   if(traffic[i].z < -TRAFFIC_REAR_LIMIT){
+    /* A passed car remains in the traffic simulation for 300 m behind
+       the camera before being recycled to the far road ahead. */
+    traffic[i].z=TRAFFIC_FRONT_LIMIT-18.0f-(float)(i*7);
     traffic[i].x=(float)((i%5)-2)*1.25f;
-   }else if(traffic[i].z>280.0f){
-    traffic[i].z=20.0f+(float)(i*4);
+   }else if(traffic[i].z > TRAFFIC_FRONT_LIMIT){
+    /* Cars in front remain allocated/visible until the 500 m boundary. */
+    traffic[i].z=-TRAFFIC_REAR_LIMIT+18.0f+(float)(i*7);
     traffic[i].x=(float)((i%5)-2)*1.25f;
    }
    if(traffic[i].style&&(i%2)==0)
@@ -511,6 +542,9 @@ int main(int argc,char *argv[]){
     }
    for(int k=0;k<MAX_NPC;k++){
     int i=order[k];
+    /* No rear-view camera exists in this build, so negative-z cars are
+       retained by simulation but naturally outside the forward projection. */
+    if(traffic[i].z < 0.85f || traffic[i].z > TRAFFIC_FRONT_LIMIT)continue;
     drawCar(traffic[i].x,traffic[i].z,VEHICLES[traffic[i].model].length*.72f,
       VEHICLES[traffic[i].model].width*.82f,trafficColor(traffic[i].color),
       traffic[i].model,0,traffic[i].style);
