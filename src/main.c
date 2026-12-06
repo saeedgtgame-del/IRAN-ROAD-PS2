@@ -412,6 +412,74 @@ static void drawRoad(void){
  }
  if(weather==2)gsKit_prim_sprite(gs,0,horizon+55,(float)gs->Width,horizon+125,1,col(190,195,195));
 }
+
+/* Tiny 5x7 bitmap font used by the vehicle-selection screen. */
+static const unsigned char FONT5X7[37][5]={
+ {0x7e,0x11,0x11,0x11,0x7e},{0x7f,0x49,0x49,0x49,0x36},
+ {0x3e,0x41,0x41,0x41,0x22},{0x7f,0x41,0x41,0x22,0x1c},
+ {0x7f,0x49,0x49,0x49,0x41},{0x7f,0x09,0x09,0x09,0x01},
+ {0x3e,0x41,0x49,0x49,0x7a},{0x7f,0x08,0x08,0x08,0x7f},
+ {0x00,0x41,0x7f,0x41,0x00},{0x20,0x40,0x41,0x3f,0x01},
+ {0x7f,0x08,0x14,0x22,0x41},{0x7f,0x40,0x40,0x40,0x40},
+ {0x7f,0x02,0x0c,0x02,0x7f},{0x7f,0x04,0x08,0x10,0x7f},
+ {0x3e,0x41,0x41,0x41,0x3e},{0x7f,0x09,0x09,0x09,0x06},
+ {0x3e,0x41,0x51,0x21,0x5e},{0x7f,0x09,0x19,0x29,0x46},
+ {0x46,0x49,0x49,0x49,0x31},{0x01,0x01,0x7f,0x01,0x01},
+ {0x3f,0x40,0x40,0x40,0x3f},{0x1f,0x20,0x40,0x20,0x1f},
+ {0x3f,0x40,0x38,0x40,0x3f},{0x63,0x14,0x08,0x14,0x63},
+ {0x07,0x08,0x70,0x08,0x07},{0x61,0x51,0x49,0x45,0x43},
+ {0x3e,0x51,0x49,0x45,0x3e},{0x00,0x42,0x7f,0x40,0x00},
+ {0x62,0x51,0x49,0x49,0x46},{0x22,0x49,0x49,0x49,0x36},
+ {0x18,0x14,0x12,0x7f,0x10},{0x2f,0x49,0x49,0x49,0x31},
+ {0x3e,0x49,0x49,0x49,0x32},{0x01,0x71,0x09,0x05,0x03},
+ {0x36,0x49,0x49,0x49,0x36},{0x26,0x49,0x49,0x49,0x3e},
+ {0x00,0x00,0x00,0x00,0x00}
+};
+static int fontIndex(char c){
+ if(c>='A'&&c<='Z')return c-'A';
+ if(c>='0'&&c<='9')return 26+c-'0';
+ return 36;
+}
+static void drawText(float x,float y,const char *str,float scale,u64 color){
+ for(;*str;str++,x+=6.0f*scale){
+  int g=fontIndex(*str);
+  for(int coln=0;coln<5;coln++)for(int row=0;row<7;row++)
+   if(FONT5X7[g][coln]&(1u<<row))
+    gsKit_prim_sprite(gs,x+coln*scale,y+row*scale,
+      x+(coln+1)*scale,y+(row+1)*scale,1,color);
+ }
+}
+static int selectionMenu=1;
+static void drawSelectionMenu(void){
+ float w=(float)gs->Width,h=(float)gs->Height;
+ gsKit_prim_sprite(gs,0,0,w,h,1,col(9,13,22));
+ gsKit_prim_sprite(gs,0,0,w,54,1,col(20,30,46));
+ drawText(22,18,"IRAN ROAD",3.0f,col(245,190,55));
+ drawText(w-205,23,"SELECT YOUR CAR",1.35f,col(210,220,230));
+ /* Two-column garage list: all ten cars, including Pride, are selectable. */
+ for(int i=0;i<VEHICLE_COUNT;i++){
+  int cx=i%2, cy=i/2;
+  float x=22.0f+(float)cx*(w*.245f), y=78.0f+(float)cy*65.0f;
+  u64 panel=(i==currentVehicle)?col(115,66,24):col(28,38,53);
+  gsKit_prim_sprite(gs,x,y,x+w*.225f,y+49,1,panel);
+  gsKit_prim_sprite(gs,x+5,y+5,x+11,y+44,1,
+    (i==currentVehicle)?col(255,190,45):col(75,95,115));
+  drawText(x+19,y+18,VEHICLES[i].name,1.35f,
+    (i==currentVehicle)?col(255,235,180):col(215,225,235));
+ }
+ /* Large selected-car preview on the right. */
+ gsKit_prim_sprite(gs,w*.53f,72,w-18,h-72,1,col(17,25,37));
+ drawText(w*.56f,91,VEHICLES[currentVehicle].name,2.1f,col(250,195,65));
+ cameraX=0.0f; cameraYaw=0.0f;
+ drawCar(0.0f,10.5f,VEHICLES[currentVehicle].length*.72f,
+   VEHICLES[currentVehicle].width*.82f,
+   col(PAINTS[paintIndex][0],PAINTS[paintIndex][1],PAINTS[paintIndex][2]),
+   currentVehicle,1,0);
+ drawText(w*.56f,h-77,"LEFT RIGHT CHANGE",1.35f,col(190,205,220));
+ drawText(w*.56f,h-52,"CROSS START DRIVE",1.35f,col(255,205,85));
+ drawText(22,h-27,"10 VEHICLES  -  PRIDE INCLUDED",1.2f,col(140,165,185));
+}
+
 static void drawHud(void){
  float w=(float)gs->Width,h=(float)gs->Height;
  gsKit_prim_sprite(gs,12,h-32,w*.34f,h-13,1,col(18,20,24));
@@ -440,6 +508,13 @@ static void controls(void){
  brakeActive=(!(pad.btns&PAD_L2));
  u16 pressed=(u16)((~pad.btns)&previousButtons);
  previousButtons=pad.btns;
+ if(selectionMenu){
+  if(pressed&PAD_LEFT)currentVehicle=(currentVehicle+VEHICLE_COUNT-1)%VEHICLE_COUNT;
+  if(pressed&PAD_RIGHT)currentVehicle=(currentVehicle+1)%VEHICLE_COUNT;
+  if(pressed&PAD_CROSS){selectionMenu=0;speedKmh=0.0f;throttle=0.0f;}
+  brakeActive=0;throttle=0.0f;steeringInput=0.0f;
+  return;
+ }
  int stick=(int)pad.ljoy_h-128;
  if(stick>-12 && stick<12)stick=0;
  /* Feed actual steering into the chase camera; previously this value stayed
@@ -490,6 +565,12 @@ int main(int argc,char *argv[]){
  initPad();
  for(;;){
   controls();
+  if(selectionMenu){
+   gsKit_clear(gs,col(9,13,22));
+   drawSelectionMenu();
+   gsKit_queue_exec(gs);gsKit_sync_flip(gs);gsKit_queue_reset(gs->Per_Queue);
+   continue;
+  }
   /* Camera stays behind the player and eases toward every lane change. */
   cameraX+=(playerX-cameraX)*.22f;
   {
