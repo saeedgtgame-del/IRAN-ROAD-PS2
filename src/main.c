@@ -436,6 +436,7 @@ static const unsigned char FONT5X7[37][5]={
  {0x00,0x00,0x00,0x00,0x00}
 };
 static int fontIndex(char c){
+ if(c>='a'&&c<='z')c=(char)(c-'a'+'A');
  if(c>='A'&&c<='Z')return c-'A';
  if(c>='0'&&c<='9')return 26+c-'0';
  return 36;
