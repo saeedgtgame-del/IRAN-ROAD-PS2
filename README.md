@@ -3,7 +3,7 @@
 A native PlayStation 2 homebrew project written in C with PS2SDK and gsKit. It is not an HTML/browser game.
 
 ## Current repository contents
-- `src/main.c`: early perspective driving prototype and controller loop.
+- `src/main.c`: perspective driving prototype, controller loop, and a procedurally generated extended urban boulevard with apartment/shop blocks and side-road branches.
 - `src/vehicles.h`: ten Iranian vehicle gameplay profiles, per-car base speed/acceleration, five engine upgrade stages, and paint palette.
 - `Makefile`: PS2SDK build target.
 - `.github/workflows/ps2-build.yml`: automated build using the PS2 development container (installs GNU Make in the Alpine image).
@@ -20,6 +20,7 @@ Each vehicle has a different base top speed and acceleration. Engine upgrade sta
 | R2 | Accelerate |
 | L2 | Brake |
 | Left analog stick | Steer smoothly |
+| Right analog stick | Rotate camera left/right and tilt up/down |
 | Select | Select next car |
 | Start | Open / close engine upgrade garage |
 | X (inside garage) | Buy next engine upgrade |
@@ -37,4 +38,4 @@ Requires PS2SDK, gsKit, dmaKit and pad libraries. Run `make` in a PS2SDK environ
 An ELF is not an OPL ISO. ISO packaging and testing on PCSX2 or a real PS2 are separate steps.
 
 ## Important status
-This is an early prototype and vehicle-data foundation, **not a finished game**. The current renderer uses simple low-polygon projected shapes. Vehicle selection, paint cycling, engine-stage performance values and a basic triple-honk challenge state are wired into the prototype. Dedicated accurate Iranian car meshes, full garage/customization menus, advanced traffic AI, three-honk race invitations, detailed weather, audio, collision polish, and final ISO packaging still need implementation and testing. A successful build must be confirmed from the latest Actions run.
+This is an early prototype and vehicle-data foundation, **not a finished game**. The current renderer uses simple low-polygon projected shapes. The road scene now repeats across an approximately 500-world-unit urban boulevard with buildings on both sides and side-road openings; it is a larger procedural city district, not a fully explorable open-world map or a recreation of Clutch's proprietary map. Pride has a dedicated sedan profile with model-specific front and rear details, but remains a low-poly procedural model rather than an imported high-detail mesh. Vehicle selection, paint cycling, engine-stage performance values and a basic triple-honk challenge state are wired into the prototype. Dedicated accurate Iranian car meshes, full garage/customization menus, advanced traffic AI, three-honk race invitations, detailed weather, audio, collision polish, and final ISO packaging still need implementation and testing. A successful build must be confirmed from the latest Actions run.
