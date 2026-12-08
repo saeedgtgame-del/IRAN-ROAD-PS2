@@ -40,7 +40,7 @@ static const VehicleShape VEHICLE_SHAPES[VEHICLE_COUNT] = {
     {1.34f,.31f,.70f,.59f,.49f,.75f,.72f,.05f,.05f,1.04f,85,25}, /* Dena */
     {1.24f,.29f,.69f,.58f,.47f,.73f,.71f,.06f,.05f,1.00f,78,28}, /* Pars */
     {1.22f,.28f,.69f,.57f,.46f,.72f,.70f,.07f,.06f,1.00f,74,30}, /* 405 */
-    {1.13f,.25f,.69f,.63f,.43f,.70f,.66f,.075f,.095f,.94f,68,34}, /* Pride 131 sedan */
+    {1.14f,.26f,.68f,.65f,.43f,.71f,.67f,.065f,.085f,.92f,66,35}, /* Pride 131: compact squared sedan */
     {1.33f,.30f,.70f,.58f,.48f,.75f,.72f,.06f,.05f,1.03f,86,25}, /* Shahin */
     {1.21f,.43f,.78f,.58f,.45f,.78f,.66f,.12f,.07f,1.05f,70,32}  /* Nissan Junior */
 };
