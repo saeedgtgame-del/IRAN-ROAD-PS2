@@ -16,7 +16,7 @@ static GSTEXTURE materialTex[4];
 static u16 materialPixels[4][32*32] __attribute__((aligned(128)));
 static char padBuf[256] __attribute__((aligned(64)));
 static struct padButtonStatus pad;
-static float playerX=0.0f, cameraX=0.0f, cameraYaw=0.0f, steeringInput=0.0f;
+static float playerX=0.0f, cameraX=0.0f, cameraYaw=0.0f, cameraManualYaw=0.0f, cameraPitch=0.0f, steeringInput=0.0f;
 static float speedKmh=0.0f, roadScroll=0.0f, throttle=0.0f;
 static int headlights=0, weather=0, nightMode=0, brakeActive=0;
 static u16 previousButtons=0xFFFF;
@@ -42,10 +42,13 @@ static int project(float x,float y,float z,float *sx,float *sy){
  float focal=345.0f, horizon=(float)gs->Height*.300f;
  float dx=x-cameraX, cy=cosf(cameraYaw), syaw=sinf(cameraYaw);
  float viewX=dx*cy-z*syaw;
- float viewZ=dx*syaw+z*cy;
+ float flatZ=dx*syaw+z*cy;
+ float dy=y-2.02f, cp=cosf(cameraPitch), sp=sinf(cameraPitch);
+ float viewY=dy*cp-flatZ*sp;
+ float viewZ=dy*sp+flatZ*cp;
  if(viewZ<0.85f)return 0;
  *sx=(float)gs->Width*.5f+viewX*focal/viewZ;
- *sy=horizon+(2.02f-y)*focal/viewZ;
+ *sy=horizon-viewY*focal/viewZ;
  return 1;
 }
 static u64 litColor(u64 color,float ax,float ay,float az,
@@ -570,7 +573,7 @@ static void drawHud(void){
 static void initPad(void){ padInit(0); padPortOpen(0,0,padBuf); }
 static void controls(void){
  if(!padRead(0,0,&pad)){ brakeActive=0; throttle=0.0f; steeringInput=0.0f; return; }
- /* R2 accelerates, L2 brakes; left analog stick steers. */
+ /* R2 accelerates, L2 brakes; left stick steers; right stick moves the camera. */
  brakeActive=(!(pad.btns&PAD_L2));
  u16 pressed=(u16)((~pad.btns)&previousButtons);
  previousButtons=pad.btns;
@@ -586,6 +589,15 @@ static void controls(void){
  /* Feed actual steering into the chase camera; previously this value stayed
     at zero while the player car moved, so the camera never looked into turns. */
  steeringInput=(float)stick/127.0f;
+ int camX=(int)pad.rjoy_h-128, camY=(int)pad.rjoy_v-128;
+ if(camX>-14 && camX<14)camX=0;
+ if(camY>-14 && camY<14)camY=0;
+ cameraManualYaw+=(float)camX/127.0f*.025f;
+ cameraPitch+=(float)camY/127.0f*.012f;
+ if(cameraManualYaw>0.85f)cameraManualYaw=0.85f;
+ if(cameraManualYaw< -0.85f)cameraManualYaw=-0.85f;
+ if(cameraPitch>0.38f)cameraPitch=0.38f;
+ if(cameraPitch< -0.38f)cameraPitch=-0.38f;
  playerX+=steeringInput*.075f;
  if(playerX< -6.0f)playerX=-6.0f;
  if(playerX>6.0f)playerX=6.0f;
@@ -640,7 +652,7 @@ int main(int argc,char *argv[]){
   /* Camera stays behind the player and eases toward every lane change. */
   cameraX+=(playerX-cameraX)*.22f;
   {
-   float targetYaw=steeringInput*.12f;
+   float targetYaw=cameraManualYaw+steeringInput*.12f;
    cameraYaw+=(targetYaw-cameraYaw)*.14f;
   }
   if(hornWindow>0)hornWindow--;
