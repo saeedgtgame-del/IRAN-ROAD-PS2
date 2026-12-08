@@ -424,6 +424,14 @@ static void drawRoad(void){
    face(gx-.06f,-.62f,z,gx+.06f,-.62f,z,gx+.06f,-.38f,z+6.0f,gx-.06f,-.38f,z+6.0f,col(165,170,172));
   }
  }
+ /* Raised sidewalks along both sides of the boulevard. */
+ for(int side=-1;side<=1;side+=2){
+  float edge=(float)side;
+  face(edge*9.72f,-1.58f,roadScroll,edge*11.75f,-1.58f,roadScroll,
+       edge*11.75f,-1.58f,roadScroll+520.0f,edge*9.72f,-1.58f,roadScroll+520.0f,col(145,143,132));
+  face(edge*9.72f,-1.48f,roadScroll,edge*9.88f,-1.48f,roadScroll,
+       edge*9.88f,-1.48f,roadScroll+520.0f,edge*9.72f,-1.48f,roadScroll+520.0f,col(205,198,177));
+ }
  /* Repeating roadside scenery: utility poles, trees and distant buildings. */
  for(int i=0;i<20;i++){
   float z=10.0f+(float)i*25.5f-roadScroll*1.35f;
@@ -448,6 +456,35 @@ static void drawRoad(void){
         lx+(float)side*.98f,3.40f,z+4.0f,lx+(float)side*.72f,3.40f,z+4.0f,
         nightMode?col(245,215,135):col(180,185,175));
   }
+  /* Perpendicular neighborhood streets and marked intersections. */
+  if((i%5)==0){
+   float crossZ=z+9.0f;
+   face(-35.0f,-1.605f,crossZ,35.0f,-1.605f,crossZ,
+        35.0f,-1.605f,crossZ+7.0f,-35.0f,-1.605f,crossZ+7.0f,col(48,51,55));
+   for(int side=-1;side<=1;side+=2){
+    float curb=(float)side*9.0f;
+    face(curb-.18f,-1.50f,crossZ,curb+.18f,-1.50f,crossZ,
+         curb+.18f,-1.50f,crossZ+7.0f,curb-.18f,-1.50f,crossZ+7.0f,col(190,185,170));
+   }
+   for(int stripe=0;stripe<5;stripe++){
+    float sx=-6.4f+(float)stripe*3.2f;
+    face(sx,-1.545f,crossZ-.65f,sx+1.65f,-1.545f,crossZ-.65f,
+         sx+1.65f,-1.545f,crossZ-.12f,sx,-1.545f,crossZ-.12f,col(225,222,207));
+   }
+  }
+  /* Repeated side streets with curbs and broken center markings. */
+  if((i%3)==0)for(int side=-1;side<=1;side+=2){
+   float sx=(float)side*10.0f, ex=(float)side*34.0f;
+   face(sx,-1.612f,z+12.0f,ex,-1.612f,z+12.0f,
+        ex,-1.612f,z+17.5f,sx,-1.612f,z+17.5f,col(51,54,58));
+   face(sx,-1.49f,z+11.85f,sx+(float)side*.18f,-1.49f,z+11.85f,
+        sx+(float)side*.18f,-1.49f,z+17.65f,sx,-1.49f,z+17.65f,col(190,184,167));
+   for(int mark=0;mark<3;mark++){
+    float mz=z+12.45f+(float)mark*1.65f, mx=(float)side*19.0f;
+    face(mx-.10f,-1.575f,mz,mx+.10f,-1.575f,mz,
+         mx+.10f,-1.575f,mz+.72f,mx-.10f,-1.575f,mz+.72f,col(218,210,185));
+   }
+  }
   /* Dense city blocks with apartments and shops on both sides. */
   if((i%2)==0)for(int side=-1;side<=1;side+=2){
    float bx=(float)side*(14.2f+(float)((i+(side>0?1:0))%3)*2.0f);
@@ -465,6 +502,25 @@ static void drawRoad(void){
     face(wx,wy,fz-.025f,wx+.48f,wy,fz-.025f,wx+.48f,wy+.48f,fz-.025f,wx,wy+.48f,fz-.025f,(floor+win+i)%3==0?col(170,194,202):col(50,82,103));
    }
    if((i%4)==0)face(bx-bw*.76f,1.65f,fz-.18f,bx+bw*.76f,1.65f,fz-.18f,bx+bw*.76f,1.76f,fz-.18f,bx-bw*.76f,1.76f,fz-.18f,col(115,119,122));
+   /* Shop awnings and entrance frames break up repeated apartment fronts. */
+   if((i%2)==0){
+    u64 awning=(i%4==0)?col(155,42,34):((i%4==2)?col(42,82,125):col(165,135,55));
+    face(bx-bw*.82f,.48f,fz-.10f,bx+bw*.82f,.48f,fz-.10f,
+         bx+bw*.82f,.64f,fz-.10f,bx-bw*.82f,.64f,fz-.10f,awning);
+    face(bx-bw*.22f,-1.30f,fz-.07f,bx+bw*.22f,-1.30f,fz-.07f,
+         bx+bw*.22f,-.12f,fz-.07f,bx-bw*.22f,-.12f,fz-.07f,col(80,91,96));
+   }
+   if(bh>4.0f)for(int balcony=0;balcony<2;balcony++){
+    float by=1.48f+(float)balcony*1.25f;
+    if(by>bh-.35f)continue;
+    face(bx-bw*.78f,by,fz-.13f,bx+bw*.78f,by,fz-.13f,
+         bx+bw*.78f,by+.055f,fz-.13f,bx-bw*.78f,by+.055f,fz-.13f,col(95,99,101));
+    for(int rail=0;rail<4;rail++){
+     float rx=bx-bw*.72f+(float)rail*bw*.48f;
+     face(rx,by,fz-.14f,rx+.035f,by,fz-.14f,
+          rx+.035f,by+.34f,fz-.14f,rx,by+.34f,fz-.14f,col(125,130,132));
+    }
+   }
   }
   /* Small side-road branches lead into the blocks. */
   if((i%7)==0)for(int side=-1;side<=1;side+=2){
