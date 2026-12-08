@@ -427,10 +427,10 @@ static void drawRoad(void){
  /* Raised sidewalks along both sides of the boulevard. */
  for(int side=-1;side<=1;side+=2){
   float edge=(float)side;
-  face(edge*9.72f,-1.58f,roadScroll,edge*11.75f,-1.58f,roadScroll,
-       edge*11.75f,-1.58f,roadScroll+520.0f,edge*9.72f,-1.58f,roadScroll+520.0f,col(145,143,132));
-  face(edge*9.72f,-1.48f,roadScroll,edge*9.88f,-1.48f,roadScroll,
-       edge*9.88f,-1.48f,roadScroll+520.0f,edge*9.72f,-1.48f,roadScroll+520.0f,col(205,198,177));
+  face(edge*9.72f,-1.58f,3.0f,edge*11.75f,-1.58f,3.0f,
+       edge*11.75f,-1.58f,520.0f,edge*9.72f,-1.58f,520.0f,col(145,143,132));
+  face(edge*9.72f,-1.48f,3.0f,edge*9.88f,-1.48f,3.0f,
+       edge*9.88f,-1.48f,520.0f,edge*9.72f,-1.48f,520.0f,col(205,198,177));
  }
  /* Repeating roadside scenery: utility poles, trees and distant buildings. */
  for(int i=0;i<20;i++){
@@ -465,6 +465,14 @@ static void drawRoad(void){
     float curb=(float)side*9.0f;
     face(curb-.18f,-1.50f,crossZ,curb+.18f,-1.50f,crossZ,
          curb+.18f,-1.50f,crossZ+7.0f,curb-.18f,-1.50f,crossZ+7.0f,col(190,185,170));
+   }
+   /* Blue neighborhood direction sign at the junction. */
+   for(int side=-1;side<=1;side+=2){
+    float signX=(float)side*10.6f;
+    face(signX-.055f,-1.48f,crossZ+1.0f,signX+.055f,-1.48f,crossZ+1.0f,
+         signX+.055f,2.1f,crossZ+1.0f,signX-.055f,2.1f,crossZ+1.0f,col(105,110,112));
+    face(signX-.78f,1.42f,crossZ+.92f,signX+.78f,1.42f,crossZ+.92f,
+         signX+.78f,1.95f,crossZ+.92f,signX-.78f,1.95f,crossZ+.92f,col(35,83,135));
    }
    for(int stripe=0;stripe<5;stripe++){
     float sx=-6.4f+(float)stripe*3.2f;
