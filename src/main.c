@@ -488,7 +488,7 @@ static void drawRoad(void){
    }
   }
   /* Repeated side streets with curbs and broken center markings. */
-  if((i%3)==0)for(int side=-1;side<=1;side+=2){
+  if((i%3)==0 && (i%2)!=0)for(int side=-1;side<=1;side+=2){
    float sx=(float)side*10.0f, ex=(float)side*34.0f;
    face(sx,-1.612f,z+12.0f,ex,-1.612f,z+12.0f,
         ex,-1.612f,z+17.5f,sx,-1.612f,z+17.5f,col(51,54,58));
@@ -501,7 +501,7 @@ static void drawRoad(void){
    }
   }
   /* Dense city blocks with apartments and shops on both sides. */
-  if((i%2)==0)for(int side=-1;side<=1;side+=2){
+  if((i%2)==0 && (i%5)!=0)for(int side=-1;side<=1;side+=2){
    float bx=(float)side*(14.2f+(float)((i+(side>0?1:0))%3)*2.0f);
    float bw=2.5f+(float)((i*3+(side>0?1:0))%3)*.65f;
    float bh=3.0f+(float)((i*7+(side>0?2:0))%5)*1.05f;
