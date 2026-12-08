@@ -280,6 +280,18 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
          px,beltY*.90f,dz+len*.012f,px,beltY*.90f,dz,col(75,76,77));
    }
   }
+  /* Separate recessed handles and amber side repeaters make the
+     Pride's two-door-per-side layout easier to read at driving distance. */
+  for(int side=-1;side<=1;side+=2){
+   float px=x+(float)side*half*1.008f;
+   for(int door=0;door<2;door++){
+    float hz=rear+len*(door?.565f:.395f);
+    face(px,floorY+.585f,hz,px,floorY+.585f,hz+len*.055f,
+         px,floorY+.625f,hz+len*.055f,px,floorY+.625f,hz,col(38,40,41));
+   }
+   face(px,floorY+.50f,front-len*.22f,px,floorY+.50f,front-len*.18f,
+        px,floorY+.58f,front-len*.18f,px,floorY+.58f,front-len*.22f,col(225,135,35));
+  }
   /* Black protective moulding along both doors. */
   for(int side=-1;side<=1;side+=2){
    float px=x+(float)side*half*.985f;
