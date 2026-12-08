@@ -123,7 +123,7 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
  float cabRear=z+len*.28f, cabFront=z+len*.69f;
  float roofY=1.28f, wheelR=.25f;
  const VehicleShape *shape=&VEHICLE_SHAPES[model];
- int hatch=(model==1||model==2||model==7);
+ int hatch=(model==1||model==2); /* Pride 131 is a sedan, not a hatchback. */
  int pickup=(model==9);
  half*=shape->wheelScale;
  cabRear=z+len*shape->cabinRear;
@@ -149,9 +149,15 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
     one flat rectangular side panel. The profile is shared but scaled by
     each vehicle's dimensions and cabin blueprint. */
  {
-  static const float station[10]={0.00f,.08f,.18f,.30f,.42f,.55f,.68f,.80f,.91f,1.00f};
-  static const float sideWidth[10]={.76f,.88f,.96f,1.00f,.99f,.98f,.96f,.91f,.82f,.70f};
-  static const float sideTop[10]={.56f,.67f,.73f,.75f,.74f,.73f,.72f,.68f,.55f,.42f};
+  float station[10]={0.00f,.08f,.18f,.30f,.42f,.55f,.68f,.80f,.91f,1.00f};
+  float sideWidth[10]={.76f,.88f,.96f,1.00f,.99f,.98f,.96f,.91f,.82f,.70f};
+  float sideTop[10]={.56f,.67f,.73f,.75f,.74f,.73f,.72f,.68f,.55f,.42f};
+  /* Pride 131: short squared bonnet, upright four-door cabin, short boot. */
+  if(model==7){
+   const float prideTop[10]={.53f,.61f,.67f,.70f,.71f,.71f,.70f,.67f,.59f,.50f};
+   const float prideWidth[10]={.73f,.86f,.94f,.99f,1.00f,.99f,.97f,.92f,.83f,.72f};
+   for(int q=0;q<10;q++){sideTop[q]=prideTop[q];sideWidth[q]=prideWidth[q];}
+  }
   for(int q=0;q<9;q++){
    float za=rear+len*station[q], zb=rear+len*station[q+1];
    float wa=half*sideWidth[q], wb=half*sideWidth[q+1];
@@ -227,11 +233,22 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
        x+half*.40f,floorY+.405f,front+.064f,x-half*.40f,floorY+.405f,front+.064f,col(35,38,40));
   face(x-half*.105f,floorY+.355f,front+.071f,x+half*.105f,floorY+.355f,front+.071f,
        x+half*.105f,floorY+.395f,front+.071f,x-half*.105f,floorY+.395f,front+.071f,col(185,35,32));
-  /* Distinct bonnet edge and trunk lid shut line. */
+  /* Distinct bonnet edge, rear deck seam and short boot lip. */
   face(x-half*.72f,hoodY+.045f,front-len*.16f,x+half*.72f,hoodY+.045f,front-len*.16f,
        x+half*.72f,hoodY+.052f,front-len*.155f,x-half*.72f,hoodY+.052f,front-len*.155f,trim);
-  face(x-half*.66f,beltY*.86f,rear+len*.17f,x+half*.66f,beltY*.86f,rear+len*.17f,
-       x+half*.66f,beltY*.87f,rear+len*.175f,x-half*.66f,beltY*.87f,rear+len*.175f,trim);
+  face(x-half*.66f,beltY*.86f,rear+len*.205f,x+half*.66f,beltY*.86f,rear+len*.205f,
+       x+half*.66f,beltY*.87f,rear+len*.215f,x-half*.66f,beltY*.87f,rear+len*.215f,trim);
+  face(x-half*.68f,beltY*.88f,rear+len*.055f,x+half*.68f,beltY*.88f,rear+len*.055f,
+       x+half*.68f,beltY*.94f,rear+len*.19f,x-half*.68f,beltY*.94f,rear+len*.19f,bodyHi);
+  /* Two door shut lines on both sides distinguish the four-door sedan. */
+  for(int side=-1;side<=1;side+=2){
+   float px=x+(float)side*half*.985f;
+   for(int door=0;door<2;door++){
+    float dz=rear+len*(door?.51f:.34f);
+    face(px,floorY+.31f,dz,px,floorY+.31f,dz+len*.012f,
+         px,beltY*.90f,dz+len*.012f,px,beltY*.90f,dz,col(75,76,77));
+   }
+  }
   /* Black protective moulding along both doors. */
   for(int side=-1;side<=1;side+=2){
    float px=x+(float)side*half*.985f;
