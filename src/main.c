@@ -309,7 +309,7 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
         lx+half*.19f,floorY+.575f,rear-.085f,lx-half*.19f,floorY+.575f,rear-.085f,col(205,38,34));
    face(lx-half*.19f,floorY+.385f,rear-.086f,lx+half*.19f,floorY+.385f,rear-.086f,
         lx+half*.19f,floorY+.445f,rear-.086f,lx-half*.19f,floorY+.445f,rear-.086f,col(225,220,200));
-   face(lx-half*.19f,floorY+.30f,rear-.086f,lx+half*.19f,floorY-.30f,rear-.086f,
+   face(lx-half*.19f,floorY+.30f,rear-.086f,lx+half*.19f,floorY+.30f,rear-.086f,
         lx+half*.19f,floorY+.37f,rear-.086f,lx-half*.19f,floorY+.37f,rear-.086f,col(220,65,35));
   }
   /* Trunk garnish and centered lock/badge. */
