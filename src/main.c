@@ -296,6 +296,33 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
   face(sx-half*.30f,floorY+.13f,front+.06f,sx-half*.18f,floorY+.13f,front+.06f,
        sx-half*.18f,floorY+.22f,front+.06f,sx-half*.30f,floorY+.22f,front+.06f,white);
  }
+ /* Pride 131 rear signature: two-piece rectangular tail lamps,
+    a dark trunk garnish, centered plate recess and a left fuel flap.
+    These are drawn after the generic lamps so the rear reads as a 131
+    from the actual chase-camera angle, not just from the front. */
+ if(model==7){
+  for(int side=-1;side<=1;side+=2){
+   float lx=x+(float)side*half*.72f;
+   face(lx-half*.22f,floorY+.285f,rear-.078f,lx+half*.22f,floorY+.285f,rear-.078f,
+        lx+half*.22f,floorY+.595f,rear-.078f,lx-half*.22f,floorY+.595f,rear-.078f,col(35,37,38));
+   face(lx-half*.19f,floorY+.455f,rear-.085f,lx+half*.19f,floorY+.455f,rear-.085f,
+        lx+half*.19f,floorY+.575f,rear-.085f,lx-half*.19f,floorY+.575f,rear-.085f,col(205,38,34));
+   face(lx-half*.19f,floorY+.385f,rear-.086f,lx+half*.19f,floorY+.385f,rear-.086f,
+        lx+half*.19f,floorY+.445f,rear-.086f,lx-half*.19f,floorY+.445f,rear-.086f,col(225,220,200));
+   face(lx-half*.19f,floorY+.30f,rear-.086f,lx+half*.19f,floorY-.30f,rear-.086f,
+        lx+half*.19f,floorY+.37f,rear-.086f,lx-half*.19f,floorY+.37f,rear-.086f,col(220,65,35));
+  }
+  /* Trunk garnish and centered lock/badge. */
+  face(x-half*.42f,floorY+.49f,rear-.082f,x+half*.42f,floorY+.49f,rear-.082f,
+       x+half*.42f,floorY+.535f,rear-.082f,x-half*.42f,floorY+.535f,rear-.082f,col(42,44,45));
+  face(x-half*.07f,floorY+.505f,rear-.088f,x+half*.07f,floorY+.505f,rear-.088f,
+       x+half*.07f,floorY+.53f,rear-.088f,x-half*.07f,floorY+.53f,rear-.088f,col(190,40,35));
+  /* Fuel filler flap on the left rear quarter panel. */
+  face(x-half*1.006f,floorY+.48f,rear+len*.17f,
+       x-half*1.006f,floorY+.48f,rear+len*.23f,
+       x-half*1.006f,floorY+.58f,rear+len*.23f,
+       x-half*1.006f,floorY+.58f,rear+len*.17f,col(95,98,99));
+ }
  /* Four tires with sidewalls, hub rings and center caps. */
  for(int side=-1;side<=1;side+=2){
   float wx=x+(float)side*(half+.045f);
