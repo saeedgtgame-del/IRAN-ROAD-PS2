@@ -225,14 +225,35 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
  }
  face(x-half*.24f,floorY+.16f,front+.05f,x+half*.24f,floorY+.16f,front+.05f,
       x+half*.24f,floorY+.22f,front+.05f,x-half*.24f,floorY+.22f,front+.05f,darkBody);
- /* Pride 131-specific details: narrow grille with red oval badge,
-    squared headlamp bezels, separate trunk seam and black side rub strips. */
+ /* Pride 131 front fascia: narrow horizontal grille, small center badge,
+    and two distinct squared headlamp units rather than generic broad lamps. */
  if(model==7){
-  /* Front grille surround and central Saipa-style badge. */
-  face(x-half*.40f,floorY+.345f,front+.064f,x+half*.40f,floorY+.345f,front+.064f,
-       x+half*.40f,floorY+.405f,front+.064f,x-half*.40f,floorY+.405f,front+.064f,col(35,38,40));
-  face(x-half*.105f,floorY+.355f,front+.071f,x+half*.105f,floorY+.355f,front+.071f,
-       x+half*.105f,floorY+.395f,front+.071f,x-half*.105f,floorY+.395f,front+.071f,col(185,35,32));
+  face(x-half*.35f,floorY+.345f,front+.067f,x+half*.35f,floorY+.345f,front+.067f,
+       x+half*.35f,floorY+.405f,front+.067f,x-half*.35f,floorY+.405f,front+.067f,col(24,27,29));
+  for(int slat=0;slat<3;slat++){
+   float gy=floorY+.354f+(float)slat*.017f;
+   face(x-half*.31f,gy,front+.072f,x+half*.31f,gy,front+.072f,
+        x+half*.31f,gy+.005f,front+.072f,x-half*.31f,gy+.005f,front+.072f,col(145,148,150));
+  }
+  face(x-half*.075f,floorY+.355f,front+.078f,x+half*.075f,floorY+.355f,front+.078f,
+       x+half*.075f,floorY+.395f,front+.078f,x-half*.075f,floorY+.395f,front+.078f,col(190,35,32));
+  for(int side=-1;side<=1;side+=2){
+   float hx=x+(float)side*half*.70f;
+   face(hx-half*.22f,floorY+.34f,front+.073f,hx+half*.22f,floorY+.34f,front+.073f,
+        hx+half*.22f,floorY+.48f,front+.073f,hx-half*.22f,floorY+.48f,front+.073f,col(38,42,44));
+   face(hx-half*.19f,floorY+.355f,front+.081f,hx+half*.19f,floorY+.355f,front+.081f,
+        hx+half*.19f,floorY+.465f,front+.081f,hx-half*.19f,floorY+.465f,front+.081f,col(225,225,205));
+  }
+  /* Distinct front bonnet edge and visible four-door B-pillar. */
+  face(x-half*.72f,hoodY+.045f,front-len*.16f,x+half*.72f,hoodY+.045f,front-len*.16f,
+       x+half*.72f,hoodY+.052f,front-len*.155f,x-half*.72f,hoodY+.052f,front-len*.155f,trim);
+  for(int side=-1;side<=1;side+=2){
+   float px=x+(float)side*half*.805f;
+   float pz=rear+len*.505f;
+   face(px,beltY,pz,px,beltY,pz+len*.018f,
+        x+(float)side*roofHalf,roofY,pz+len*.018f,
+        x+(float)side*roofHalf,roofY,pz,trim);
+  }
   /* Distinct bonnet edge, rear deck seam and short boot lip. */
   face(x-half*.72f,hoodY+.045f,front-len*.16f,x+half*.72f,hoodY+.045f,front-len*.16f,
        x+half*.72f,hoodY+.052f,front-len*.155f,x-half*.72f,hoodY+.052f,front-len*.155f,trim);
