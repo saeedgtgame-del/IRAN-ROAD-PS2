@@ -403,15 +403,15 @@ static void drawRoad(void){
  gsKit_prim_sprite(gs,0,0,(float)gs->Width,horizon,1,sky);
  gsKit_prim_sprite(gs,0,horizon,(float)gs->Width,(float)gs->Height,1,nightMode?col(16,25,19):col(58,105,48));
  /* Broad highway asphalt and gravel shoulders. */
- face(-9.0f,-1.62f,3,9.0f,-1.62f,3,9.0f,-1.62f,150,-9.0f,-1.62f,150,col(57,59,62));
- face(-9.7f,-1.62f,3,-9.0f,-1.62f,3,-9.0f,-1.62f,150,-9.7f,-1.62f,150,col(112,108,94));
- face(9.0f,-1.62f,3,9.7f,-1.62f,3,9.7f,-1.62f,150,9.0f,-1.62f,150,col(112,108,94));
- face(-8.35f,-1.57f,3,-8.22f,-1.57f,3,-8.22f,-1.57f,150,-8.35f,-1.57f,150,col(235,230,210));
- face(8.22f,-1.57f,3,8.35f,-1.57f,3,8.35f,-1.57f,150,8.22f,-1.57f,150,col(235,230,210));
- for(int i=0;i<20;i++){
-  float z=4.0f+(float)i*6.3f-roadScroll;
-  while(z<3.5f)z+=126.0f;
-  while(z>130.0f)z-=126.0f;
+ face(-9.0f,-1.62f,3,9.0f,-1.62f,3,9.0f,-1.62f,520,-9.0f,-1.62f,520,col(57,59,62));
+ face(-9.7f,-1.62f,3,-9.0f,-1.62f,3,-9.0f,-1.62f,520,-9.7f,-1.62f,520,col(112,108,94));
+ face(9.0f,-1.62f,3,9.7f,-1.62f,3,9.7f,-1.62f,520,9.0f,-1.62f,520,col(112,108,94));
+ face(-8.35f,-1.57f,3,-8.22f,-1.57f,3,-8.22f,-1.57f,520,-8.35f,-1.57f,520,col(235,230,210));
+ face(8.22f,-1.57f,3,8.35f,-1.57f,3,8.35f,-1.57f,520,8.22f,-1.57f,520,col(235,230,210));
+ for(int i=0;i<70;i++){
+  float z=4.0f+(float)i*7.35f-roadScroll;
+  while(z<3.5f)z+=514.5f;
+  while(z>520.0f)z-=514.5f;
   for(int lane=-1;lane<=1;lane+=2){
    float lx=(float)lane*2.75f;
    face(lx-.075f,-1.565f,z,lx+.075f,-1.565f,z,lx+.075f,-1.565f,z+4.25f,lx-.075f,-1.565f,z+4.25f,col(238,237,222));
@@ -425,10 +425,10 @@ static void drawRoad(void){
   }
  }
  /* Repeating roadside scenery: utility poles, trees and distant buildings. */
- for(int i=0;i<12;i++){
-  float z=10.0f+(float)i*11.0f-roadScroll*1.35f;
-  while(z<5.0f)z+=132.0f;
-  while(z>138.0f)z-=132.0f;
+ for(int i=0;i<20;i++){
+  float z=10.0f+(float)i*25.5f-roadScroll*1.35f;
+  while(z<5.0f)z+=510.0f;
+  while(z>520.0f)z-=510.0f;
   for(int side=-1;side<=1;side+=2){
    float sx=(float)side*(12.0f+(float)(i%3)*1.2f);
    /* Tree trunk and layered crown, set beyond the guardrail. */
@@ -448,25 +448,35 @@ static void drawRoad(void){
         lx+(float)side*.98f,3.40f,z+4.0f,lx+(float)side*.72f,3.40f,z+4.0f,
         nightMode?col(245,215,135):col(180,185,175));
   }
-  /* Low industrial/service buildings alternating along the horizon. */
-  if((i%3)==0){
-   float bx=(i%2)?-16.0f:16.0f;
-   face(bx-1.7f,-1.55f,z+5.0f,bx+1.7f,-1.55f,z+5.0f,
-        bx+1.7f,1.35f,z+5.0f,bx-1.7f,1.35f,z+5.0f,col(105,104,99));
-   face(bx-1.7f,1.35f,z+5.0f,bx+1.7f,1.35f,z+5.0f,
-        bx+1.25f,1.85f,z+5.0f,bx-1.25f,1.85f,z+5.0f,col(75,78,82));
-   for(int win=0;win<3;win++){
-    float wx=bx-1.15f+(float)win*.85f;
-    face(wx,-.55f,z+4.94f,wx+.42f,-.55f,z+4.94f,
-         wx+.42f,-.05f,z+4.94f,wx,-.05f,z+4.94f,col(145,175,185));
+  /* Dense city blocks with apartments and shops on both sides. */
+  if((i%2)==0)for(int side=-1;side<=1;side+=2){
+   float bx=(float)side*(14.2f+(float)((i+(side>0?1:0))%3)*2.0f);
+   float bw=2.5f+(float)((i*3+(side>0?1:0))%3)*.65f;
+   float bh=3.0f+(float)((i*7+(side>0?2:0))%5)*1.05f;
+   float bz=z+5.0f, fz=bz-.08f;
+   u64 wall=((i+(side>0?1:0))%4==0)?col(176,157,129):(((i+(side>0?1:0))%4==1)?col(126,139,145):(((i+(side>0?1:0))%4==2)?col(190,184,166):col(116,119,124)));
+   face(bx-bw,-1.55f,bz,bx+bw,-1.55f,bz,bx+bw,bh,bz,bx-bw,bh,bz,wall);
+   face(bx-bw,bh,bz,bx+bw,bh,bz,bx+bw*.72f,bh+.48f,bz,bx-bw*.72f,bh+.48f,bz,col(75,79,84));
+   face(bx-bw*.86f,-.20f,fz,bx+bw*.86f,-.20f,fz,bx+bw*.86f,.42f,fz,bx-bw*.86f,.42f,fz,col(54,65,72));
+   face(bx-.34f,-1.30f,fz-.02f,bx+.34f,-1.30f,fz-.02f,bx+.34f,-.28f,fz-.02f,bx-.34f,-.28f,fz-.02f,col(45,53,58));
+   for(int floor=0;floor<3;floor++)for(int win=0;win<3;win++){
+    float wy=.72f+(float)floor*.91f, wx=bx-bw*.70f+(float)win*bw*.70f;
+    if(wy>bh-.35f)continue;
+    face(wx,wy,fz-.025f,wx+.48f,wy,fz-.025f,wx+.48f,wy+.48f,fz-.025f,wx,wy+.48f,fz-.025f,(floor+win+i)%3==0?col(170,194,202):col(50,82,103));
    }
+   if((i%4)==0)face(bx-bw*.76f,1.65f,fz-.18f,bx+bw*.76f,1.65f,fz-.18f,bx+bw*.76f,1.76f,fz-.18f,bx-bw*.76f,1.76f,fz-.18f,col(115,119,122));
+  }
+  /* Small side-road branches lead into the blocks. */
+  if((i%7)==0)for(int side=-1;side<=1;side+=2){
+   float sx=(float)side*17.0f;
+   face(sx,-1.61f,z,sx+(float)side*13.0f,-1.61f,z,sx+(float)side*13.0f,-1.61f,z+10.0f,sx,-1.61f,z+10.0f,col(52,55,58));
   }
  }
  /* Shoulder rumble strips and reflective road studs. */
- for(int i=0;i<24;i++){
-  float z=3.0f+(float)i*5.2f-roadScroll;
-  while(z<3.0f)z+=124.8f;
-  while(z>130.0f)z-=124.8f;
+ for(int i=0;i<70;i++){
+  float z=3.0f+(float)i*7.2f-roadScroll;
+  while(z<3.0f)z+=504.0f;
+  while(z>520.0f)z-=504.0f;
   for(int side=-1;side<=1;side+=2){
    float sx=(float)side*8.05f;
    face(sx-.10f,-1.545f,z,sx+.10f,-1.545f,z,
@@ -667,7 +677,7 @@ int main(int argc,char *argv[]){
   if(speedKmh>vehicle_top_speed(currentVehicle,engineStage[currentVehicle]))speedKmh=vehicle_top_speed(currentVehicle,engineStage[currentVehicle]);
   creditProgress+=speedKmh*.000006f;
   if(creditProgress>=1.0f){upgradeCredits+=100;creditProgress-=1.0f;if(upgradeCredits>6000)upgradeCredits=6000;}
-  roadScroll+=speedKmh*.00145f;if(roadScroll>126.0f)roadScroll-=126.0f;
+  roadScroll+=speedKmh*.00145f;if(roadScroll>514.5f)roadScroll-=514.5f;
   for(int i=0;i<MAX_NPC;i++){
    /* Relative motion: same-direction cars can pull away or be overtaken.
       Oncoming cars approach faster; NPCs are never frozen with player braking. */
