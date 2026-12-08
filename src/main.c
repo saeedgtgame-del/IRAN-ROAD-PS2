@@ -145,6 +145,13 @@ static void drawCar(float x,float z,float len,float width,u64 body,int model,int
  /* Soft ground shadow. */
  face(x-half*1.18f,.015f,rear-.16f,x+half*1.18f,.015f,rear-.16f,
       x+half*1.18f,.015f,front+.18f,x-half*1.18f,.015f,front+.18f,col(28,30,31));
+ /* Night-time headlamp cones are projected onto the asphalt. */
+ if(player && headlights && nightMode){
+  face(x-half*.78f,-1.535f,front+.10f,x-half*.38f,-1.535f,front+.10f,
+       x-half*1.55f,-1.535f,front+23.0f,x-half*2.35f,-1.535f,front+23.0f,col(105,103,76));
+  face(x+half*.38f,-1.535f,front+.10f,x+half*.78f,-1.535f,front+.10f,
+       x+half*2.35f,-1.535f,front+23.0f,x+half*1.55f,-1.535f,front+23.0f,col(105,103,76));
+ }
  /* Main body: rocker, doors, hood, rear quarter and bumpers. */
  face(x-half,floorY,rear,x+half,floorY,rear,x+half,beltY,rear,x-half,beltY,rear,body);
  /* Segmented low-poly body shell: eight longitudinal stations create
